@@ -16,5 +16,11 @@ public class AgvService {
     public List<Agv> getAllAgvs() {
         return agvs;
     }
+    public void advanceOneSecond(){
+        for(Agv agv:agvs){
+            double nextX = agv.getX() + agv.getSpeedMetersPerSecond();
+            agv.moveTo(nextX, agv.getY());
+        }
+    }
 
 }
