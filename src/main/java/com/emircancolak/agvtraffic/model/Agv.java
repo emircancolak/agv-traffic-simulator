@@ -13,6 +13,7 @@ public class Agv {
 
     private  final List<Waypoint> route;
     private int currentWaypointIndex;
+    private AgvStatus status;
 
     public Agv(long id, String name, double x, double y, double speedMetersPerSecond, int batteryPercent,List<Waypoint> route) {
         this.id = id;
@@ -21,7 +22,9 @@ public class Agv {
         this.y = y;
         this.speedMetersPerSecond = speedMetersPerSecond;
         this.batteryPercent = batteryPercent;
+        this.route=route;
         this.currentWaypointIndex=0;
+        this.status=AgvStatus.MOVING;
     }
 
     public long getId() {
@@ -48,6 +51,18 @@ public class Agv {
         return batteryPercent;
     }
 
+    public AgvStatus getStatus(){
+        return status;
+    }
+
+    public Waypoint getNextWaypoint(){
+
+        if(isRouteComplete()){
+            return null;
+        }
+        return route.get(currentWaypointIndex);
+    }
+
     public void moveTo(double x, double y){
         this.x = x;
         this.y = y;
@@ -67,7 +82,19 @@ public class Agv {
         return currentWaypointIndex >= route.size();
     }
 
+    public void setStatus(AgvStatus status){
+        this.status=status;
+    }
+
+
     public void advanceOneSecond(){
+
+        if(isRouteComplete()){
+            status=AgvStatus.ARRIVED;
+            return;
+        }
+        status=AgvStatus.MOVING;
+
         double remainingDistance = speedMetersPerSecond;
 
         while(remainingDistance >0 && !isRouteComplete()){
@@ -95,18 +122,9 @@ public class Agv {
                 moveTo(nextX,nextY);
                 remainingDistance=0;
             }
-
-
-
-
-
         }
-
+        if(isRouteComplete()) {
+            status = AgvStatus.ARRIVED;
+        }
     }
-
-
-
-
-
-
 }
